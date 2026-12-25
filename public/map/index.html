@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hawa: live wind and weather map of India</title>
+<meta name="description" content="Animated wind, rain, temperature and cloud forecast for India, Nepal and Bhutan. Tap anywhere for a five-day forecast.">
+<meta name="theme-color" content="#10222e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2310222e'/%3E%3Cpath d='M5 12h14a4 4 0 1 0-4-4M5 17h19a4 4 0 1 1-4 4M5 22h8' fill='none' stroke='%23ffb02e' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="map" role="region" aria-label="Weather map"></div>
+<canvas id="particles" aria-hidden="true"></canvas>
+
+<header id="top">
+  <div id="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 12h15a4 4 0 1 0-4-4M4 17h20a4 4 0 1 1-4 4M4 22h9"/></svg><b>Hawa</b></div>
+  <div id="searchbox">
+    <input id="q" type="search" placeholder="Search a place" autocomplete="off" aria-label="Search a place" aria-controls="results">
+    <ul id="results" hidden></ul>
+  </div>
+  <button id="locate" class="icon" aria-label="Show my location"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+</header>
+<p id="notice" role="status" hidden></p>
+
+<nav id="layers" aria-label="Weather layers"></nav>
+<div id="side">
+  <div id="levels" role="group" aria-label="Height"></div>
+</div>
+
+<section id="point" hidden aria-label="Point forecast">
+  <div id="point-head">
+    <div><h2 id="p-name"></h2><p id="p-sub"></p></div>
+    <button id="share" class="text">Share</button>
+    <button id="p-close" class="icon" aria-label="Close forecast"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div id="p-body" tabindex="0"></div>
+</section>
+
+<footer id="bar">
+  <div id="scale"><span id="unit"></span><div id="legend" role="img"></div></div>
+  <div id="time">
+    <button id="play" class="icon" aria-label="Play forecast"><svg viewBox="0 0 24 24"><path class="i-play" d="M8 5l11 7-11 7z"/><path class="i-pause" d="M7 5h4v14H7zM14 5h4v14h-4z"/></svg></button>
+    <div id="track"><output id="when"></output><input id="slider" type="range" min="0" step="1" value="0" aria-label="Forecast time"><div id="days"></div></div>
+  </div>
+  <div id="meta"><span id="run"></span><button id="opts-btn" class="text" aria-expanded="false" aria-controls="opts">Options and credits</button></div>
+</footer>
+
+<div id="opts" hidden>
+  <fieldset><legend>Wind speed in</legend>
+    <label><input type="radio" name="unit" value="kmh"> km/h</label>
+    <label><input type="radio" name="unit" value="kt"> knots</label>
+    <label><input type="radio" name="unit" value="ms"> m/s</label>
+  </fieldset>
+  <label class="row"><input type="checkbox" id="o-part"> Moving wind lines</label>
+  <label class="row"><input type="checkbox" id="o-iso"> Pressure lines (isobars, hPa)</label>
+  <p>Forecast: contains modified <a href="https://www.ecmwf.int/" target="_blank" rel="noopener">ECMWF</a> open data, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. ECMWF is not responsible for how it is used here.</p>
+  <p>Map: Natural Earth; state lines by DataMeet (CC BY); places from GeoNames (CC BY). Drawn with MapLibre.</p>
+  <p>This is computer model guidance, not an official warning. For warnings see <a href="https://mausam.imd.gov.in/" target="_blank" rel="noopener">IMD</a>.</p>
+</div>
+<script src="vendor/maplibre-gl.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -73,6 +73,33 @@ jobs:
           git commit -m "Update GFS wind data $(date -u)" || echo "No changes to commit"
           git push || echo "Nothing to push"
 
+      # ---- Hawa weather map (public/map) ----
+      - name: Bring back the last good map data
+        uses: actions/cache/restore@v4
+        with:
+          path: public/map/data
+          key: hawa-${{ github.run_id }}
+          restore-keys: hawa-
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Build map data from ECMWF open data
+        id: hawa
+        continue-on-error: true   # on failure the last good data stays online
+        timeout-minutes: 40
+        run: |
+          pip install -q -r tools/map/requirements.txt
+          python tools/map/build_data.py public/map/data
+
+      - name: Keep this map data for next time
+        if: steps.hawa.outcome == 'success'
+        uses: actions/cache/save@v4
+        with:
+          path: public/map/data
+          key: hawa-${{ github.run_id }}
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
