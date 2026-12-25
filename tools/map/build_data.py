@@ -31,9 +31,9 @@ if os.environ.get("HAWA_STEPS"):
 SOUTH, NORTH, WEST, EAST = 0.0, 42.0, 58.0, 104.0
 LEVELS = [850, 700, 500, 300, 200]
 SFC = ["10u", "10v", "2t", "2d", "tp", "tcc", "msl"]    # must exist
-SFC_OPTIONAL = ["10fg"]                                 # layer hidden if absent
+SFC_OPTIONAL = ["10fg", "10fg3"]                        # gusts: 10fg to 90 h, 10fg3 from 93 h; hidden if absent
 BLOCK = 16                                              # point block, grid cells
-FORMAT = 1
+FORMAT = 2
 
 # Point forecast variables: name -> multiplier used to store them as integers
 POINT = {"t": 10, "rh": 1, "u": 10, "v": 10, "gust": 10, "rain": 10, "cloud": 1, "msl": 10}
@@ -201,8 +201,9 @@ def build(out, force=False, now=None):
              "tp": s[("tp", 0)] * 1000, "msl": s[("msl", 0)] / 100,
              "cloud": np.clip(s[("tcc", 0)] * (100 if np.nanmax(s[("tcc", 0)]) <= 1.01 else 1), 0, 100)}
         r["rh"] = rel_humidity(r["t"], s[("2d", 0)] - 273.15)
-        if ("10fg", 0) in s:
-            r["gust"] = s[("10fg", 0)]
+        gust = s.get(("10fg3", 0), s.get(("10fg", 0)))
+        if gust is not None:
+            r["gust"] = gust
         for n in ("t", "rh", "cloud", "msl"):
             check(n, r[n])
         check("wind", r["u"]); check("wind", r["v"])
@@ -278,7 +279,11 @@ def build(out, force=False, now=None):
     os.rename(tmp, out)
     shutil.rmtree(old, ignore_errors=True)
     size = sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(out) for f in fs)
-    print(f"Done: run {run_id}, {size / 1e6:.0f} MB")
+    if not have_gust:
+        print("::warning::Gusts missing for some hours; the Gusts layer is hidden")
+    d = [round(done[s]["t"][round((NORTH - 28.6) * (ny - 1) / (NORTH - SOUTH)), round((77.2 - WEST) * (nx - 1) / (EAST - WEST))].item(), 1) for s in STEPS[:9]]
+    print(f"Check, New Delhi temperature every {STEPS[1] - STEPS[0]} h: {d}")
+    print(f"Done: run {run_id}, {size / 1e6:.0f} MB, layers {manifest['layers']}")
 
 
 if __name__ == "__main__":
