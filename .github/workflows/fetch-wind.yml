@@ -41,11 +41,13 @@ jobs:
 
           declare -A LEVELS=(
             [surface-level]="lev_10_m_above_ground=on"
-            [1000hPa]="lev_1000_mb=on"
-            [850hPa]="lev_850_mb=on"
-            [700hPa]="lev_700_mb=on"
-            [500hPa]="lev_500_mb=on"
-            [250hPa]="lev_250_mb=on"
+            [isobaric-1000hPa]="lev_1000_mb=on"
+            [isobaric-850hPa]="lev_850_mb=on"
+            [isobaric-700hPa]="lev_700_mb=on"
+            [isobaric-500hPa]="lev_500_mb=on"
+            [isobaric-250hPa]="lev_250_mb=on"
+            [isobaric-70hPa]="lev_70_mb=on"
+            [isobaric-10hPa]="lev_10_mb=on"
           )
 
           for name in "${!LEVELS[@]}"; do
