@@ -40,7 +40,7 @@ jobs:
           echo "Using GFS cycle: $NOW ${CYC}Z"
 
           declare -A LEVELS=(
-            [surface]="lev_10_m_above_ground=on"
+            [surface-level]="lev_10_m_above_ground=on"
             [1000hPa]="lev_1000_mb=on"
             [850hPa]="lev_850_mb=on"
             [700hPa]="lev_700_mb=on"
